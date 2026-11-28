@@ -38,6 +38,8 @@
 						<Parameter>--allow-file-access-from-files</Parameter>
 						<Parameter>--allow-file-access</Parameter>
 						<Parameter>--mixed-context</Parameter>
+						<Parameter>--disable-gpu</Parameter>
+						<Parameter>--disable-gpu-compositing</Parameter>
 					</CEFCommandLine>
 				</Resources>
 				<Lifecycle>
@@ -69,6 +71,8 @@
 						<Parameter>--allow-file-access-from-files</Parameter>
 						<Parameter>--allow-file-access</Parameter>
 						<Parameter>--mixed-context</Parameter>
+						<Parameter>--disable-gpu</Parameter>
+						<Parameter>--disable-gpu-compositing</Parameter>
 					</CEFCommandLine>
 				</Resources>
 				<Lifecycle>
@@ -95,6 +99,8 @@
 						<Parameter>--enable-nodejs</Parameter>
 						<Parameter>--allow-file-access-from-files</Parameter>
 						<Parameter>--allow-file-access</Parameter>
+						<Parameter>--disable-gpu</Parameter>
+						<Parameter>--disable-gpu-compositing</Parameter>
 					</CEFCommandLine>
 				</Resources>
 				<Lifecycle>

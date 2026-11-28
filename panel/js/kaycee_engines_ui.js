@@ -1063,6 +1063,7 @@
       var libRect = libPanel ? libPanel.getBoundingClientRect() : null;
       var syncRect = syncCard ? syncCard.getBoundingClientRect() : null;
 
+      var userScale = (kcTheme.mascotScale || 100) / 100;
       if (vw >= 560) {
         // Landscape: Character stands in lower-right Open Sky below Presets & beside Sync, leaving wide Graph on top-left
         var topY = libRect ? Math.max(150, Math.round(libRect.bottom - 8)) : Math.round(vh * 0.42);
@@ -1071,8 +1072,9 @@
         var availH = Math.max(190, Math.round(vh - topY + 6));
         root.style.setProperty('--kc-mascot-top', topY + 'px');
         root.style.setProperty('--kc-mascot-right', '-8px');
-        root.style.setProperty('--kc-mascot-w', Math.min(250, availW) + 'px');
-        root.style.setProperty('--kc-mascot-h', Math.min(Math.round(vh * 0.65), availH) + 'px');
+        root.style.setProperty('--kc-mascot-w', Math.round(Math.min(250, availW) * userScale) + 'px');
+        root.style.setProperty('--kc-mascot-h', Math.round(Math.min(Math.round(vh * 0.65), availH) * userScale) + 'px');
+        root.style.setProperty('--kc-mascot-scale', '1');
       } else {
         // Portrait: Graph on top-left (1/13), Apply+Sync top-right (13/21), LibTop+Presets 3-col (1/11),
         // Large Open-Sky Mascot sits strictly to the right of Presets so 0 tiles or buttons get covered!
@@ -1082,12 +1084,17 @@
           syncRect ? syncRect.bottom : 0,
           rightRect ? rightRect.bottom : 0
         ) || 200;
-        var lowerLeftEdge = Math.max(
-          libTopRect && libTopRect.width > 0 ? libTopRect.right : 0,
-          libRect && libRect.width > 0 ? libRect.right : 0
-        ) || Math.round(vw * 0.56);
+        // Gunakan kc-lib-top-row sebagai anchor kiri yang stabil lintas semua mode engine
+        var libTopRow = el('kc-lib-top-row');
+        var libTopRowRect = libTopRow ? libTopRow.getBoundingClientRect() : null;
+        var stableLeftEdge = libTopRowRect && libTopRowRect.width > 0
+          ? libTopRowRect.right
+          : (Math.max(
+              libTopRect && libTopRect.width > 0 ? libTopRect.right : 0,
+              libRect && libRect.width > 0 ? libRect.right : 0
+            ) || Math.round(vw * 0.56));
 
-        var clearRightW = Math.max(130, Math.round(vw - lowerLeftEdge));
+        var clearRightW = Math.max(130, Math.round(vw - stableLeftEdge));
         var pRight = -Math.min(34, Math.round(clearRightW * 0.16));
         var pW = clearRightW + Math.abs(pRight) - 2;
         var pH = Math.round(pW / 0.7036);
@@ -1097,17 +1104,136 @@
           pW = Math.round(pH * 0.7036);
           pRight = Math.min(0, -Math.max(0, Math.round((pW - clearRightW) * 0.6)));
         }
+        // Terapkan user scale ke ukuran yang sudah dikalkulasi dari layout
+        pW = Math.round(pW * userScale);
+        pH = Math.round(pH * userScale);
         var pTop = Math.max(Math.round(anchorBottom + 8), Math.round(vh - pH));
         root.style.setProperty('--kc-mascot-top', pTop + 'px');
         root.style.setProperty('--kc-mascot-right', pRight + 'px');
         root.style.setProperty('--kc-mascot-w', pW + 'px');
         root.style.setProperty('--kc-mascot-h', pH + 'px');
+        root.style.setProperty('--kc-mascot-scale', '1');
       }
     }
   }
 
   function syncShelfPlacement() {
     updateMascotGeometry();
+  }
+
+  var MODEL_PRESETS = {
+    elastic: {
+      spring: { amplitude: 1.0, frequency: 3.0, decay: 3.8, isMirrored: false },
+      rubber: { amplitude: 1.35, frequency: 2.2, decay: 3.0, isMirrored: false },
+      snappy: { amplitude: 0.85, frequency: 4.5, decay: 6.2, isMirrored: false }
+    },
+    bounce: {
+      gravity:  { bounces: 3, stiffness: 0.55, isMirrored: false },
+      heavy:    { bounces: 2, stiffness: 0.35, isMirrored: false },
+      pingpong: { bounces: 6, stiffness: 0.78, isMirrored: false }
+    },
+    custom: {
+      wave: {
+        points: JSON.parse(JSON.stringify(DEFAULT_CUSTOM_ANCHORS)),
+        isMirrored: false
+      },
+      dip: {
+        points: [
+          { x: 0.00, y: 0.00, cx1: 0.00, cy1: 0.00, cx2: 0.14, cy2: -0.28 },
+          { x: 0.28, y: -0.18, cx1: 0.18, cy1: -0.25, cx2: 0.42, cy2: 0.06 },
+          { x: 1.00, y: 1.00, cx1: 0.58, cy1: 1.00, cx2: 1.00, cy2: 1.00 }
+        ],
+        isMirrored: false
+      },
+      pop: {
+        points: [
+          { x: 0.00, y: 0.00, cx1: 0.00, cy1: 0.00, cx2: 0.12, cy2: 1.25 },
+          { x: 0.54, y: 1.18, cx1: 0.34, cy1: 1.25, cx2: 0.74, cy2: 0.96 },
+          { x: 1.00, y: 1.00, cx1: 0.88, cy1: 1.00, cx2: 1.00, cy2: 1.00 }
+        ],
+        isMirrored: false
+      }
+    }
+  };
+
+  function buildPresetGraphSvg(model, params) {
+    var samples = [];
+    if (model === 'steps') {
+      var n = Math.max(2, Math.round((params && params.count) || 8));
+      var pos = (params && params.position) || 'end';
+      var steps = Math.max(60, n * 6);
+      for (var s = 0; s <= steps; s++) {
+        var su = s / steps;
+        samples.push({ x: su, y: evalModelAt('steps', { count: n, position: pos, isMirrored: !!(params && params.isMirrored) }, su) });
+      }
+    } else {
+      var count = 52;
+      for (var i = 0; i <= count; i++) {
+        var u = i / count;
+        var val = evalModelAt(model, params, u);
+        samples.push({ x: u, y: (typeof val === 'number' && !isNaN(val)) ? val : u });
+      }
+    }
+
+    var minY = 0, maxY = 1;
+    for (var k = 0; k < samples.length; k++) {
+      if (samples[k].y < minY) minY = samples[k].y;
+      if (samples[k].y > maxY) maxY = samples[k].y;
+    }
+    var span = Math.max(0.2, maxY - minY);
+    var padX = 4, padY = 3.5, plotW = 32, plotH = 17;
+    function mapX(uVal) { return padX + uVal * plotW; }
+    function mapY(yVal) { return padY + (1 - (yVal - minY) / span) * plotH; }
+
+    var d = '';
+    for (var j = 0; j < samples.length; j++) {
+      var px = mapX(samples[j].x).toFixed(2);
+      var py = mapY(samples[j].y).toFixed(2);
+      d += (j === 0 ? 'M' : 'L') + px + ' ' + py + ' ';
+    }
+    var y0 = mapY(0).toFixed(2);
+    var y1 = mapY(1).toFixed(2);
+    var first = samples[0], last = samples[samples.length - 1];
+    return '<svg class="kc-chip-svg" viewBox="0 0 40 24" preserveAspectRatio="none">' +
+      '<line x1="' + padX + '" y1="' + y1 + '" x2="' + (padX + plotW) + '" y2="' + y1 + '" />' +
+      '<line x1="' + padX + '" y1="' + y0 + '" x2="' + (padX + plotW) + '" y2="' + y0 + '" />' +
+      '<path d="' + d.trim() + '" />' +
+      '<circle cx="' + mapX(first.x).toFixed(2) + '" cy="' + mapY(first.y).toFixed(2) + '" r="1.6" />' +
+      '<circle cx="' + mapX(last.x).toFixed(2) + '" cy="' + mapY(last.y).toFixed(2) + '" r="1.6" />' +
+      '</svg>';
+  }
+
+  function populatePresetChipPreview(btn, model, params, labelText) {
+    if (!btn) return;
+    var existingLbl = btn.querySelector('.kc-chip-lbl');
+    var text = (typeof labelText === 'string') ? labelText : (existingLbl ? existingLbl.textContent : btn.textContent.trim());
+    btn.classList.add('kc-preset-chip');
+    btn.innerHTML = '<span class="kc-chip-svg-wrap">' + buildPresetGraphSvg(model, params) + '</span>' +
+      '<span class="kc-chip-lbl"></span>';
+    btn.querySelector('.kc-chip-lbl').textContent = text;
+  }
+
+  function renderQuickPresetPreviews() {
+    document.querySelectorAll('[data-elastic-preset]').forEach(function (btn) {
+      var key = btn.getAttribute('data-elastic-preset');
+      if (MODEL_PRESETS.elastic[key]) {
+        populatePresetChipPreview(btn, 'elastic', Object.assign({}, MODEL_PRESETS.elastic[key], { isMirrored: !!state.elastic.isMirrored }));
+      }
+    });
+    document.querySelectorAll('[data-bounce-preset]').forEach(function (btn) {
+      var key = btn.getAttribute('data-bounce-preset');
+      if (MODEL_PRESETS.bounce[key]) {
+        populatePresetChipPreview(btn, 'bounce', Object.assign({}, MODEL_PRESETS.bounce[key], { isMirrored: !!state.bounce.isMirrored }));
+      }
+    });
+    document.querySelectorAll('[data-step-preset]').forEach(function (btn) {
+      var n = parseInt(btn.getAttribute('data-step-preset'), 10);
+      if (!isNaN(n)) populatePresetChipPreview(btn, 'steps', { count: n, position: state.steps.position, isMirrored: false });
+    });
+    document.querySelectorAll('[data-custom-preset]').forEach(function (btn) {
+      var key = btn.getAttribute('data-custom-preset');
+      if (MODEL_PRESETS.custom[key]) populatePresetChipPreview(btn, 'custom', MODEL_PRESETS.custom[key]);
+    });
   }
 
   function renderSavedModelChips() {
@@ -1120,8 +1246,8 @@
       items.forEach(function (preset) {
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'kc-chip';
-        btn.textContent = preset.name;
+        btn.className = 'kc-chip kc-preset-chip';
+        populatePresetChipPreview(btn, m, preset.params, preset.name);
         btn.addEventListener('click', function () {
           state[m] = JSON.parse(JSON.stringify(preset.params));
           syncParamControlsToState();
@@ -1241,6 +1367,7 @@
       state[m].isMirrored = !state[m].isMirrored;
       var chip = el('kc-' + m + '-mirror');
       if (chip) chip.classList.toggle('active', state[m].isMirrored);
+      renderQuickPresetPreviews();
       renderModelCanvas();
       setStatusToast('Mirrored ' + m + ' curve', 'ok');
     } else if (m === 'steps') {
@@ -1250,6 +1377,7 @@
         c.classList.toggle('active', pos === state.steps.position);
         c.textContent = (pos === 'start' ? 'Start' : pos === 'end' ? 'End' : 'Both') + (pos === state.steps.position ? ' ✓' : '');
       });
+      renderQuickPresetPreviews();
       renderModelCanvas();
       setStatusToast('Steps position: ' + state.steps.position, 'ok');
     } else if (m === 'custom') {
@@ -1481,11 +1609,7 @@
       el('kc-in-decay').addEventListener('change', playPreviewMotion);
     }
 
-    var elasticPresets = {
-      spring: { amplitude: 1.0, frequency: 3.0, decay: 3.8, isMirrored: false },
-      rubber: { amplitude: 1.35, frequency: 2.2, decay: 3.0, isMirrored: false },
-      snappy: { amplitude: 0.85, frequency: 4.5, decay: 6.2, isMirrored: false }
-    };
+    var elasticPresets = MODEL_PRESETS.elastic;
     document.querySelectorAll('[data-elastic-preset]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var key = this.getAttribute('data-elastic-preset');
@@ -1517,11 +1641,7 @@
       el('kc-in-stiff').addEventListener('change', playPreviewMotion);
     }
 
-    var bouncePresets = {
-      gravity:  { bounces: 3, stiffness: 0.55, isMirrored: false },
-      heavy:    { bounces: 2, stiffness: 0.35, isMirrored: false },
-      pingpong: { bounces: 6, stiffness: 0.78, isMirrored: false }
-    };
+    var bouncePresets = MODEL_PRESETS.bounce;
     document.querySelectorAll('[data-bounce-preset]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var key = this.getAttribute('data-bounce-preset');
@@ -1551,6 +1671,7 @@
           c.classList.toggle('active', pos === state.steps.position);
           c.textContent = (pos === 'start' ? 'Start' : pos === 'end' ? 'End' : 'Both') + (pos === state.steps.position ? ' ✓' : '');
         });
+        renderQuickPresetPreviews();
         renderModelCanvas();
         playPreviewMotion();
       });
@@ -1565,6 +1686,22 @@
         playPreviewMotion();
       });
     });
+
+    document.querySelectorAll('[data-custom-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = this.getAttribute('data-custom-preset');
+        if (MODEL_PRESETS.custom[key]) {
+          state.custom = JSON.parse(JSON.stringify(MODEL_PRESETS.custom[key]));
+          document.querySelectorAll('[data-custom-preset]').forEach(function (b) { b.classList.remove('active'); });
+          this.classList.add('active');
+          syncParamControlsToState();
+          renderModelCanvas();
+          playPreviewMotion();
+        }
+      });
+    });
+
+    renderQuickPresetPreviews();
 
     if (el('kc-custom-add')) el('kc-custom-add').addEventListener('click', function () {
       var pts = state.custom.points;
@@ -1714,6 +1851,8 @@
     root.style.setProperty('--kc-accent-light', 'rgb(' + Math.min(255, r + 45) + ',' + Math.min(255, g + 45) + ',' + Math.min(255, b + 45) + ')');
     root.style.setProperty('--kc-blur-amount', kcTheme.bgBlur + 'px');
     root.style.setProperty('--kc-card-blur', kcTheme.cardBlur + 'px');
+    document.body.classList.toggle('kc-no-bg-blur', !(kcTheme.bgBlur > 0));
+    document.body.classList.toggle('kc-no-card-blur', !(kcTheme.cardBlur > 0));
     root.style.setProperty('--kc-mascot-scale', ((kcTheme.mascotScale || 115) / 100).toFixed(2));
     root.style.setProperty('--kc-mascot-x', (kcTheme.mascotX || 0) + 'px');
     root.style.setProperty('--kc-mascot-y', (kcTheme.mascotY || 0) + 'px');
@@ -2194,12 +2333,22 @@
       });
     }
     window.addEventListener('focus', nudgeRepaint);
+    window.addEventListener('pageshow', nudgeRepaint);
     document.addEventListener('visibilitychange', nudgeRepaint);
     window.addEventListener('load', function () {
       requestAnimationFrame(redrawGraphViewport);
     });
     window.addEventListener('beforeunload', function () {
       if (state.previewRaf) { cancelAnimationFrame(state.previewRaf); state.previewRaf = null; }
+      var bgLayerEl = el('kc-bg-layer');
+      var bgVid = bgLayerEl ? bgLayerEl.querySelector('video') : null;
+      if (bgVid) {
+        try {
+          bgVid.pause();
+          bgVid.removeAttribute('src');
+          bgVid.load();
+        } catch (e) {}
+      }
     });
   }
 

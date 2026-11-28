@@ -37,7 +37,6 @@
       <!-- ══ LEFT SLIM RAIL (5 Curve Models + Quick Tools + Prefs) ══ -->
       <aside id="kc-left-rail" class="kc-glass-card" aria-label="Curve Model Navigation">
         <div class="kc-rail-brand" title="Kaycee Flow · Multi-Model Easing Studio">
-          <div class="kc-rail-avatar">k</div>
           <span id="kc-ae-dot" class="kc-ae-dot" title="AE Connection Status"></span>
         </div>
 
@@ -232,12 +231,13 @@
               <div class="kc-slider-top"><span>Decay</span><span id="kc-val-decay" class="kc-clear-badge mono">3.8</span></div>
               <input type="range" id="kc-in-decay" min="0.5" max="12.0" step="0.1" value="3.8" />
             </div>
-            <div class="kc-chip-grid-4">
-              <button type="button" class="kc-chip active" data-elastic-preset="spring">Spring</button>
-              <button type="button" class="kc-chip" data-elastic-preset="rubber">Rubber</button>
-              <button type="button" class="kc-chip" data-elastic-preset="snappy">Snappy</button>
-              <button type="button" id="kc-elastic-mirror" class="kc-chip">Mirror ⇄</button>
+            <div class="kc-sub-label">Quick Elastic Presets</div>
+            <div class="kc-preset-grid-3">
+              <button type="button" class="kc-chip kc-preset-chip active" data-elastic-preset="spring">Spring</button>
+              <button type="button" class="kc-chip kc-preset-chip" data-elastic-preset="rubber">Rubber</button>
+              <button type="button" class="kc-chip kc-preset-chip" data-elastic-preset="snappy">Snappy</button>
             </div>
+            <button type="button" id="kc-elastic-mirror" class="kc-chip">Mirror ⇄</button>
             <div id="kc-elastic-saved-row" class="kc-saved-chips hidden"></div>
             <div id="kc-elastic-formula" class="kc-formula-pill mono">1 - amp * exp(-decay*t) * cos(freq*2π*t)</div>
           </div>
@@ -257,12 +257,12 @@
               <input type="range" id="kc-in-stiff" min="0.1" max="0.95" step="0.05" value="0.55" />
             </div>
             <div class="kc-sub-label">Quick Bounce Presets</div>
-            <div class="kc-chip-grid-2">
-              <button type="button" class="kc-chip active" data-bounce-preset="gravity">Gravity ✓</button>
-              <button type="button" class="kc-chip" data-bounce-preset="heavy">Heavy Drop</button>
-              <button type="button" class="kc-chip" data-bounce-preset="pingpong">PingPong</button>
-              <button type="button" id="kc-bounce-mirror" class="kc-chip">Mirror ⇄</button>
+            <div class="kc-preset-grid-3">
+              <button type="button" class="kc-chip kc-preset-chip active" data-bounce-preset="gravity">Gravity</button>
+              <button type="button" class="kc-chip kc-preset-chip" data-bounce-preset="heavy">Heavy Drop</button>
+              <button type="button" class="kc-chip kc-preset-chip" data-bounce-preset="pingpong">PingPong</button>
             </div>
+            <button type="button" id="kc-bounce-mirror" class="kc-chip">Mirror ⇄</button>
             <div id="kc-bounce-saved-row" class="kc-saved-chips hidden"></div>
           </div>
 
@@ -283,11 +283,11 @@
               <button type="button" class="kc-chip kc-step-pos" data-pos="both">Both</button>
             </div>
             <div class="kc-sub-label">Quick Intervals (2–30)</div>
-            <div class="kc-chip-grid-4">
-              <button type="button" class="kc-chip" data-step-preset="4">4</button>
-              <button type="button" class="kc-chip" data-step-preset="6">6</button>
-              <button type="button" class="kc-chip active" data-step-preset="8">8 ✓</button>
-              <button type="button" class="kc-chip" data-step-preset="12">12</button>
+            <div class="kc-preset-grid-4">
+              <button type="button" class="kc-chip kc-preset-chip" data-step-preset="4">4</button>
+              <button type="button" class="kc-chip kc-preset-chip" data-step-preset="6">6</button>
+              <button type="button" class="kc-chip kc-preset-chip active" data-step-preset="8">8</button>
+              <button type="button" class="kc-chip kc-preset-chip" data-step-preset="12">12</button>
             </div>
             <div id="kc-steps-saved-row" class="kc-saved-chips hidden"></div>
           </div>
@@ -312,6 +312,12 @@
             <div class="kc-chip-grid-2">
               <button type="button" id="kc-toggle-snap" class="kc-chip active">Shift · Snap Grid ✓</button>
               <button type="button" id="kc-custom-mirror" class="kc-chip">Alt · Break / ⇄</button>
+            </div>
+            <div class="kc-sub-label">Quick Custom Presets</div>
+            <div class="kc-preset-grid-3">
+              <button type="button" class="kc-chip kc-preset-chip active" data-custom-preset="wave">Wave</button>
+              <button type="button" class="kc-chip kc-preset-chip" data-custom-preset="dip">Anticipate</button>
+              <button type="button" class="kc-chip kc-preset-chip" data-custom-preset="pop">Pop</button>
             </div>
             <div id="kc-custom-saved-row" class="kc-saved-chips hidden"></div>
             <div class="kc-mini-caption">Hold <b>Shift</b> to snap X/Y/Diagonal · Hold <b>Alt</b> dragging handle to break symmetry</div>
@@ -341,8 +347,8 @@
               </label>
             </div>
 
-            <div class="button big kc-apply-cta" id="btn_applyValues">{ APPLY }</div>
-            <button type="button" id="kc-btn-apply-model" class="kc-apply-cta kc-model-cta">{ APPLY }</button>
+            <div class="button big kc-apply-cta" id="btn_applyValues">APPLY</div>
+            <button type="button" id="kc-btn-apply-model" class="kc-apply-cta kc-model-cta">APPLY</button>
           </div>
 
           <!-- ── FEATURE 4: SYNC & MASCOT CARD ── -->
