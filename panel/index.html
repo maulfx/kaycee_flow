@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kaycee Flow</title>
+
+    <link href="css/_variables.css" rel="stylesheet" />
+    <link href="css/overlay.css" rel="stylesheet" />
+    <link href="css/preset.css" rel="stylesheet" />
+    <link href="css/style.css" rel="stylesheet" />
+    <link href="css/sweetalert2.css" rel="stylesheet" />
+    <link href="css/sweetalert2-flow.css" rel="stylesheet" />
+    <link href="css/tooltip.css" rel="stylesheet" />
+    <link href="css/fontawesome/css/fontawesome.css" rel="stylesheet" />
+    <link href="css/fontawesome/css/solid.css" rel="stylesheet" />
+    <link href="css/fontawesome/css/regular.css" rel="stylesheet" />
+    <link href="css/kaycee-bento.css" rel="stylesheet" />
+  </head>
+
+  <body class="kc-mode-bezier kc-mascot-side" ondragover="return false" ondrop="return false">
+    <!-- Wallpaper & Subtle Overlay -->
+    <div id="kc-bg-layer" class="has-image"></div>
+    <div id="kc-bg-overlay"></div>
+
+    <!-- Floating Anime Mascot Stage (Free in Open Sky — no enclosing box crop, dominant-hue shadow) -->
+    <div id="kc-mascot-stage" class="kc-mascot-stage" aria-hidden="true">
+      <img id="kc-mascot-img" src="assets/Summer_Mascot.png" alt="Kaycee Flow Mascot" />
+    </div>
+
+    <!-- Loading / Security Prefs Overlay (Native Flow hook) -->
+    <div id="overlay"><span>Loading Kaycee Flow...</span></div>
+
+    <!-- Main Transparent Stage (#kc-shell has NO enclosing card box, Kaycee-CEP style) -->
+    <div id="kc-shell">
+      <!-- ══ LEFT SLIM RAIL (5 Curve Models + Quick Tools + Prefs) ══ -->
+      <aside id="kc-left-rail" class="kc-glass-card" aria-label="Curve Model Navigation">
+        <div class="kc-rail-brand" title="Kaycee Flow · Multi-Model Easing Studio">
+          <div class="kc-rail-avatar">k</div>
+          <span id="kc-ae-dot" class="kc-ae-dot" title="AE Connection Status"></span>
+        </div>
+
+        <div class="kc-rail-sep"></div>
+
+        <!-- 5 Curve Models Switcher -->
+        <div class="kc-rail-models" role="tablist" aria-label="Easing Models">
+          <button type="button" class="kc-rail-btn active" data-model="bezier" title="Cubic Bézier (Native Flow + OverShoot)">
+            <svg class="kc-mini-svg" viewBox="0 0 28 18" fill="none">
+              <path d="M2 16 C 12 16, 16 2, 26 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="kc-rail-lbl" data-short="Bez">Bézier</span>
+            <span class="kc-model-dot" style="--dot-col:#1d6ff2"></span>
+          </button>
+
+          <button type="button" class="kc-rail-btn" data-model="elastic" title="Elastic Overshoot (Amplitude · Freq · Decay)">
+            <svg class="kc-mini-svg" viewBox="0 0 28 18" fill="none">
+              <path d="M2 15 Q 6 1, 10 9 T 17 7 T 23 8 L 26 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="kc-rail-lbl" data-short="Ela">Elastic</span>
+            <span class="kc-model-dot" style="--dot-col:#38bdf8"></span>
+          </button>
+
+          <button type="button" class="kc-rail-btn" data-model="bounce" title="Physical Gravity Bounce (Bounces · Stiffness)">
+            <svg class="kc-mini-svg" viewBox="0 0 28 18" fill="none">
+              <path d="M2 15 Q 7 15, 11 3 Q 15 11, 19 3 Q 22 7, 24 3 Q 25.5 4.5, 26.5 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="kc-rail-lbl" data-short="Bnc">Bounce</span>
+            <span class="kc-model-dot" style="--dot-col:#34d399"></span>
+          </button>
+
+          <button type="button" class="kc-rail-btn" data-model="steps" title="Steps / Staircase (Hold Keyframes)">
+            <svg class="kc-mini-svg" viewBox="0 0 28 18" fill="none">
+              <path d="M2 15 H 7 V 11.5 H 12.5 V 8 H 18 V 4.5 H 23 V 2 H 26" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="kc-rail-lbl" data-short="Step">Steps</span>
+            <span class="kc-model-dot" style="--dot-col:#c084fc"></span>
+          </button>
+
+          <button type="button" class="kc-rail-btn" data-model="custom" title="Custom Multi-Anchor Path (Shift Snap · Alt Break)">
+            <svg class="kc-mini-svg" viewBox="0 0 28 18" fill="none">
+              <path d="M2 15 C 6 2, 10 2, 14 10 C 17 16, 22 4, 26 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="14" cy="10" r="1.8" fill="currentColor"/>
+            </svg>
+            <span class="kc-rail-lbl" data-short="Cst">Custom</span>
+            <span class="kc-model-dot" style="--dot-col:#fb923c"></span>
+          </button>
+        </div>
+
+        <div class="kc-rail-sep"></div>
+
+        <!-- Quick Rail Tools -->
+        <div class="kc-rail-tools">
+          <button type="button" id="kc-rail-read" class="kc-tool-btn" title="Read Keyframe Curve from AE">→]</button>
+          <button type="button" id="kc-rail-invert" class="kc-tool-btn" title="Mirror / Invert Active Curve">⇄</button>
+          <button type="button" id="kc-rail-expr" class="kc-tool-btn" title="Expression Output & Remove">{}</button>
+          <button type="button" id="kc-rail-save" class="kc-tool-btn" title="Save Curve Preset">★</button>
+        </div>
+
+        <div class="kc-rail-spacer"></div>
+
+        <button type="button" id="kc-rail-prefs" class="kc-gear-btn" title="Theme, Wallpaper, Character & Sync Settings">⚙</button>
+      </aside>
+
+      <!-- ══ FEATURE-ONLY STAGE (#container is transparent — cards hug features only) ══ -->
+      <div id="container">
+        <!-- Empty Flow DOM hooks so panel.js Controls.moveInto / Divider.init never displace Bento cards -->
+        <div id="controls" class="kc-controls-anchor" aria-hidden="true"></div>
+        <div id="divider" class="kc-divider-anchor" aria-hidden="true"><i class="fa-solid fa-ellipsis-vertical"></i></div>
+
+        <!-- Open-Sky Header Bar (no heavy box!) -->
+        <div id="kc-hero-header" class="kc-hero-header">
+          <span class="kc-brand-title">kaycee flow</span>
+          <div class="kc-hero-pills">
+            <div class="kc-dir-cluster">
+              <input type="radio" id="Out" name="easeDirection" value="2" />
+              <label class="kc-mini-pill kc-dir-label" for="Out" data-tooltip="Ease out" title="Ease Out">Out</label>
+
+              <input type="radio" id="Both" name="easeDirection" value="0" checked />
+              <label class="kc-mini-pill kc-dir-label" for="Both" data-tooltip="Ease" title="Ease Both">Both</label>
+
+              <input type="radio" id="In" name="easeDirection" value="1" />
+              <label class="kc-mini-pill kc-dir-label" for="In" data-tooltip="Ease in" title="Ease In">In</label>
+            </div>
+            <span id="kc-model-badge" class="kc-mini-pill kc-model-pill-head">Elastic</span>
+            <button type="button" id="kc-btn-invert-head" class="kc-mini-pill kc-icon-pill kc-head-invert" title="Mirror / Invert Curve">⇄</button>
+          </div>
+        </div>
+
+        <!-- ── FEATURE 1: HERO GRAPH CARD (#graphPanel transparent; glass only around Graph feature!) ── -->
+        <div id="graphPanel">
+          <!-- Hero Body: Compact Graph Glass Card -->
+          <div class="kc-hero-body">
+            <div id="kc-graph-card" class="kc-glass-card kc-hero-studio">
+              <!-- Graph Viewport (#graphPanel-top preserved for Flow GraphPanel) -->
+              <div id="graphPanel-top">
+                <div id="canvas-wrapper">
+                  <div id="CP1"></div>
+                  <div id="CP2"></div>
+                </div>
+                <canvas height="100" width="100" id="canvasLast"></canvas>
+                <canvas height="100" width="100" id="canvas"></canvas>
+
+                <!-- Multi-Model Canvas (Elastic / Bounce / Steps / Custom) -->
+                <canvas id="kc-model-canvas"></canvas>
+
+                <!-- Transparent Playhead Sync & Y-Scale Overlay -->
+                <canvas id="kc-playhead-overlay"></canvas>
+                <div id="kc-playhead-pill" class="kc-playhead-pill hidden">00:00</div>
+                <div id="kc-y-top" class="kc-y-label hidden">1.0</div>
+                <div id="kc-y-bot" class="kc-y-label bot hidden">0.0</div>
+              </div>
+
+              <!-- Motion Preview Ball Strip -->
+              <div class="kc-preview-row">
+                <div id="kc-preview-strip" class="kc-preview-strip">
+                  <button type="button" id="kc-preview-play" class="kc-preview-play-btn" title="Preview Curve Motion">
+                    <svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor">
+                      <path d="M2 1 L9 5 L2 9 Z" />
+                    </svg>
+                  </button>
+                  <div class="kc-preview-track" id="kc-preview-track">
+                    <div class="kc-preview-fill" id="kc-preview-fill"></div>
+                    <div class="kc-preview-end-mark" id="kc-preview-end-mark" title="Titik Berhenti Akhir"></div>
+                    <div class="kc-preview-pause-mark hidden" id="kc-preview-pause-mark" title="Titik Berhenti"></div>
+                    <div class="kc-preview-ball" id="kc-preview-ball"></div>
+                  </div>
+                  <span class="kc-preview-lbl">PREVIEW</span>
+                </div>
+                <button type="button" id="kc-btn-invert-preview" class="kc-pill-btn kc-only-nonbezier" title="Mirror / Invert Curve">⇄</button>
+              </div>
+
+              <!-- Hero Meta Row (Bézier: full non-truncated 0.09, 0.48, 0.66, 0.98 + Invert + Read + Save) -->
+              <div class="kc-hero-meta-row kc-only-bezier">
+                <div class="button kc-value-pill" id="btn_editBezierValues" data-tooltip="Edit bezier values" title="Click to Edit Cubic Bezier">0, 0, 1, 1</div>
+                <button type="button" id="kc-btn-invert" class="kc-pill-btn kc-ico-sq" title="Mirror / Invert Curve">⇄</button>
+                <div class="button kc-pill-btn kc-ico-sq" id="btn_readValue" data-tooltip="Read values" title="Read Keyframes from AE">
+                  <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </div>
+                <div class="button kc-pill-btn kc-ico-sq" id="btn_saveCurve" data-tooltip="Save as preset" title="Save Curve Preset">
+                  <i class="fa-regular fa-star"></i>
+                </div>
+              </div>
+
+              <!-- Hero Engine Status Hint (Elastic/Bounce/Steps/Custom) -->
+              <div id="kc-engine-hint-row" class="kc-engine-hint-row kc-only-nonbezier">Engine: Elastic Wave · Auto-Zoom Y</div>
+            </div>
+
+            <!-- Open Sky Corridor (Right of Graph Card — no box, reserves sky space for large Mascot) -->
+            <div id="kc-mascot-spacer" class="kc-mascot-spacer" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- ── FEATURE 2A: LIBRARY CONTROLS CARD (Left-aligned in Portrait so Big Mascot fills right sky!) ── -->
+        <div id="kc-lib-top-row" class="kc-lib-top-row kc-only-bezier">
+          <div id="kc-lib-top-card" class="kc-glass-card kc-lib-top-card">
+            <div id="libraryIO" class="flex-row">
+              <select id="ddLibraries" class="button flex-grow"></select>
+              <div id="libraryIOButtons" class="flex-row">
+                <div class="button" id="btn_newLibrary" data-tooltip="Create new library"><i class="fa-solid fa-plus"></i></div>
+                <div class="button" id="btn_importLibrary" data-tooltip="Import library"><i class="fa-solid fa-file-import"></i></div>
+                <div class="button" id="btn_exportLibrary" data-tooltip="Export library"><i class="fa-solid fa-file-export"></i></div>
+                <div class="button" id="btn_deleteLibrary" data-tooltip="Delete library"><i class="fa-solid fa-trash-can"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="kc-mascot-spacer kc-lib-spacer" aria-hidden="true"></div>
+        </div>
+
+        <!-- ── FEATURE 2B: PRESETS GRID / MODEL PARAMETERS (#libraryPanel) ── -->
+        <div id="libraryPanel" class="kc-glass-card">
+          <!-- Bézier View: Flow Native Preset Grid -->
+          <div id="kc-bezier-lib-view" class="kc-lib-view">
+            <div id="library"></div>
+          </div>
+
+          <!-- Elastic Parameters Panel -->
+          <div id="kc-params-elastic" class="kc-model-panel hidden">
+            <div class="kc-panel-head">
+              <span class="kc-pill-tag">ELASTIC OVERSHOOT</span>
+              <span class="kc-clear-badge">Auto-Zoom Y</span>
+            </div>
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Amplitude</span><span id="kc-val-amp" class="kc-clear-badge mono">1.00</span></div>
+              <input type="range" id="kc-in-amp" min="0.5" max="2.5" step="0.05" value="1.0" />
+            </div>
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Frequency</span><span id="kc-val-freq" class="kc-clear-badge mono">3.0</span></div>
+              <input type="range" id="kc-in-freq" min="1.0" max="15.0" step="0.1" value="3.0" />
+            </div>
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Decay</span><span id="kc-val-decay" class="kc-clear-badge mono">3.8</span></div>
+              <input type="range" id="kc-in-decay" min="0.5" max="12.0" step="0.1" value="3.8" />
+            </div>
+            <div class="kc-chip-grid-4">
+              <button type="button" class="kc-chip active" data-elastic-preset="spring">Spring</button>
+              <button type="button" class="kc-chip" data-elastic-preset="rubber">Rubber</button>
+              <button type="button" class="kc-chip" data-elastic-preset="snappy">Snappy</button>
+              <button type="button" id="kc-elastic-mirror" class="kc-chip">Mirror ⇄</button>
+            </div>
+            <div id="kc-elastic-saved-row" class="kc-saved-chips hidden"></div>
+            <div id="kc-elastic-formula" class="kc-formula-pill mono">1 - amp * exp(-decay*t) * cos(freq*2π*t)</div>
+          </div>
+
+          <!-- Bounce Parameters Panel -->
+          <div id="kc-params-bounce" class="kc-model-panel hidden">
+            <div class="kc-panel-head">
+              <span class="kc-pill-tag">PHYSICAL BOUNCE</span>
+              <span class="kc-clear-badge">Expression</span>
+            </div>
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Bounces</span><span id="kc-val-bounces" class="kc-clear-badge mono">3</span></div>
+              <input type="range" id="kc-in-bounces" min="1" max="10" step="1" value="3" />
+            </div>
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Stiffness</span><span id="kc-val-stiff" class="kc-clear-badge mono">0.55</span></div>
+              <input type="range" id="kc-in-stiff" min="0.1" max="0.95" step="0.05" value="0.55" />
+            </div>
+            <div class="kc-sub-label">Quick Bounce Presets</div>
+            <div class="kc-chip-grid-2">
+              <button type="button" class="kc-chip active" data-bounce-preset="gravity">Gravity ✓</button>
+              <button type="button" class="kc-chip" data-bounce-preset="heavy">Heavy Drop</button>
+              <button type="button" class="kc-chip" data-bounce-preset="pingpong">PingPong</button>
+              <button type="button" id="kc-bounce-mirror" class="kc-chip">Mirror ⇄</button>
+            </div>
+            <div id="kc-bounce-saved-row" class="kc-saved-chips hidden"></div>
+          </div>
+
+          <!-- Steps Parameters Panel -->
+          <div id="kc-params-steps" class="kc-model-panel hidden">
+            <div class="kc-panel-head">
+              <span class="kc-pill-tag">STEPS / STAIRCASE</span>
+              <span id="kc-steps-badge" class="kc-clear-badge">Hold Keys ✓</span>
+            </div>
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Step Count</span><span id="kc-val-steps" class="kc-clear-badge mono">8</span></div>
+              <input type="range" id="kc-in-steps" min="2" max="30" step="1" value="8" />
+            </div>
+            <div class="kc-sub-label">Step Trigger Position</div>
+            <div class="kc-chip-grid-3">
+              <button type="button" class="kc-chip kc-step-pos" data-pos="start">Start</button>
+              <button type="button" class="kc-chip kc-step-pos active" data-pos="end">End ✓</button>
+              <button type="button" class="kc-chip kc-step-pos" data-pos="both">Both</button>
+            </div>
+            <div class="kc-sub-label">Quick Intervals (2–30)</div>
+            <div class="kc-chip-grid-4">
+              <button type="button" class="kc-chip" data-step-preset="4">4</button>
+              <button type="button" class="kc-chip" data-step-preset="6">6</button>
+              <button type="button" class="kc-chip active" data-step-preset="8">8 ✓</button>
+              <button type="button" class="kc-chip" data-step-preset="12">12</button>
+            </div>
+            <div id="kc-steps-saved-row" class="kc-saved-chips hidden"></div>
+          </div>
+
+          <!-- Custom Multi-Anchor Parameters Panel -->
+          <div id="kc-params-custom" class="kc-model-panel hidden">
+            <div class="kc-panel-head">
+              <span class="kc-pill-tag">CUSTOM MULTI-ANCHOR</span>
+              <span id="kc-custom-pts-badge" class="kc-clear-badge mono">4 / 10 Pts</span>
+            </div>
+            <div class="kc-inline-group">
+              <div>
+                <div class="kc-bold-title">Anchor Points</div>
+                <div class="kc-mini-caption">Drag points &amp; handles on graph</div>
+              </div>
+              <div class="kc-anchor-btns">
+                <button type="button" id="kc-custom-add" class="kc-chip active">+ Add</button>
+                <button type="button" id="kc-custom-del" class="kc-chip">− Del</button>
+              </div>
+            </div>
+            <div class="kc-sub-label">Canvas Modifiers</div>
+            <div class="kc-chip-grid-2">
+              <button type="button" id="kc-toggle-snap" class="kc-chip active">Shift · Snap Grid ✓</button>
+              <button type="button" id="kc-custom-mirror" class="kc-chip">Alt · Break / ⇄</button>
+            </div>
+            <div id="kc-custom-saved-row" class="kc-saved-chips hidden"></div>
+            <div class="kc-mini-caption">Hold <b>Shift</b> to snap X/Y/Diagonal · Hold <b>Alt</b> dragging handle to break symmetry</div>
+          </div>
+        </div>
+
+        <!-- ── RIGHT TOP STACK (APPLY + SYNC & MASCOT in Portrait; Row 3 in Landscape) ── -->
+        <div id="kc-right-top-stack">
+          <!-- ── FEATURE 3: APPLY ENGINE CARD (Clean feature-only, no nested inner box!) ── -->
+          <div id="kc-apply-card" class="kc-glass-card kc-apply-card">
+            <div class="kc-apply-head">
+              <span class="kc-card-label">APPLY</span>
+              <div class="kc-mode-switch" id="kc-output-mode-wrap" title="Output Application Mode">
+                <button type="button" id="kc-mode-bake" class="kc-seg-btn active" data-outmode="bake">Bake</button>
+                <button type="button" id="kc-mode-expr" class="kc-seg-btn" data-outmode="expr">Expr</button>
+              </div>
+            </div>
+
+            <div class="kc-apply-inline-row">
+              <div class="kc-apply-auto-info">
+                <span class="kc-bold-title">Auto-Apply</span>
+                <button type="button" id="kc-btn-rm-expr-top" class="kc-inline-danger" title="Remove Expressions from Selected Properties">×Expr</button>
+              </div>
+              <label class="kc-switch" title="Toggle Auto-Apply on Handle Release">
+                <input type="checkbox" id="kc-auto-apply-toggle" />
+                <span class="kc-switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="button big kc-apply-cta" id="btn_applyValues">{ APPLY }</div>
+            <button type="button" id="kc-btn-apply-model" class="kc-apply-cta kc-model-cta">{ APPLY }</button>
+          </div>
+
+          <!-- ── FEATURE 4: SYNC & MASCOT CARD ── -->
+          <div id="kc-sync-card" class="kc-glass-card kc-sync-card">
+            <div class="kc-sync-head">
+              <div>
+                <div class="kc-card-label">SYNC &amp; MASCOT</div>
+                <div id="kc-status-toast" class="kc-status-line">Playhead · Sky</div>
+              </div>
+              <label class="kc-switch" title="Show / Hide Anime Mascot">
+                <input type="checkbox" id="kc-quick-mascot-toggle" checked />
+                <span class="kc-switch-slider"></span>
+              </label>
+            </div>
+            <div class="kc-sync-chips">
+              <button type="button" id="kc-chip-sync" class="kc-chip active"><span>Sync ◆</span><span id="kc-sync-time-mini">AE</span></button>
+              <button type="button" id="kc-chip-wrap" class="kc-chip active" title="Cycle Mascot Position (Open Sky / Foreground / Behind / Off)">Sky ✓</button>
+            </div>
+          </div>
+        </div><!-- /#kc-right-top-stack -->
+      </div><!-- /#container -->
+    </div><!-- /#kc-shell -->
+
+    <!-- ══ EXPRESSION OUTPUT MODAL / INSPECTOR ══ -->
+    <div id="kc-expr-modal" class="kc-modal-overlay">
+      <div class="kc-modal-card kc-expr-card">
+        <div class="kc-modal-header">
+          <span class="kc-modal-title">EXPRESSION OUTPUT</span>
+          <span id="kc-expr-model-badge" class="kc-clear-badge">Bézier</span>
+          <button type="button" id="kc-expr-close" class="kc-modal-close">✕</button>
+        </div>
+        <pre id="kc-expr-code" class="kc-expr-pre mono"></pre>
+        <div class="kc-modal-footer">
+          <button type="button" id="kc-expr-copy" class="kc-pill-action active">Copy Expression</button>
+          <button type="button" id="kc-expr-remove" class="kc-pill-action danger">× Remove Expr</button>
+          <button type="button" id="kc-expr-apply" class="kc-pill-action primary">{ APPLY }</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SAVE MODEL PRESET MODAL ══ -->
+    <div id="kc-save-modal" class="kc-modal-overlay">
+      <div class="kc-modal-card">
+        <div class="kc-modal-header">
+          <span class="kc-modal-title">SAVE CURVE PRESET</span>
+          <button type="button" id="kc-save-close" class="kc-modal-close">✕</button>
+        </div>
+        <div id="kc-save-summary" class="kc-mini-caption mono" style="color:#4b5b82;">Elastic</div>
+        <input type="text" id="kc-save-name-input" class="kc-modal-input" placeholder="Preset name..." maxlength="28" />
+        <div class="kc-modal-footer">
+          <button type="button" id="kc-save-cancel" class="kc-pill-action">Cancel</button>
+          <button type="button" id="kc-save-confirm" class="kc-pill-action primary">Save Preset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ KAYCEE-CEP THEME, WALLPAPER & CHARACTER CUSTOMIZER DRAWER ══ -->
+    <div id="kc-settings-panel" class="kc-settings-overlay">
+      <div class="kc-settings-shell">
+        <div class="kc-settings-header">
+          <div class="kc-settings-title-wrap">
+            <span class="kc-settings-title">Preferences</span>
+            <span class="kc-settings-sub">Wallpaper · Character · Dominant Shadow · Glass</span>
+          </div>
+          <div class="kc-settings-head-actions">
+            <button type="button" id="kc-open-flow-prefs" class="kc-mini-pill active" title="Open Flow Native Engine Preferences">AE Engine Prefs</button>
+            <button type="button" id="kc-settings-close" class="kc-modal-close">✕</button>
+          </div>
+        </div>
+
+        <div class="kc-settings-grid">
+          <!-- Anime Character Customization -->
+          <div class="kc-glass-card kc-pref-card">
+            <div class="kc-card-header-bar">
+              <span class="kc-card-label">Anime Character PNG</span>
+              <span id="kc-pref-shadow-swatch" class="kc-clear-badge">Auto Shadow</span>
+            </div>
+            <div class="kc-pref-file-row">
+              <img id="kc-char-thumb" class="kc-char-thumb" src="assets/Summer_Mascot.png" alt="Mascot" />
+              <span id="kc-char-name" class="kc-pref-name">Summer_Mascot.png</span>
+              <button type="button" id="kc-pick-char" class="kc-mini-pill active">Upload</button>
+              <button type="button" id="kc-reset-char" class="kc-mini-pill" title="Restore Default Mascot">Reset</button>
+              <button type="button" id="kc-toggle-char" class="kc-mini-pill">Off</button>
+            </div>
+            <input type="file" id="kc-char-input" accept="image/png,image/webp,image/*" hidden />
+
+            <div class="kc-chip-grid-3">
+              <button type="button" id="kc-pref-wrap-side" class="kc-chip active">Open Sky ✓</button>
+              <button type="button" id="kc-pref-wrap-front" class="kc-chip">Foreground</button>
+              <button type="button" id="kc-pref-wrap-behind" class="kc-chip">Behind UI</button>
+            </div>
+
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Character Size</span><span id="kc-pref-scale-val" class="kc-clear-badge mono">115%</span></div>
+              <input type="range" id="kc-pref-scale" min="40" max="220" step="5" value="115" />
+            </div>
+
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Position X · Left / Right</span><span id="kc-pref-mx-val" class="mono">0px</span></div>
+              <input type="range" id="kc-pref-mx" min="-80" max="80" step="2" value="0" />
+            </div>
+
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Position Y · Up / Down</span><span id="kc-pref-my-val" class="mono">0px</span></div>
+              <input type="range" id="kc-pref-my" min="-80" max="80" step="2" value="0" />
+            </div>
+
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Character Opacity</span><span id="kc-pref-op-val" class="mono">100%</span></div>
+              <input type="range" id="kc-pref-op" min="15" max="100" step="5" value="100" />
+            </div>
+
+            <div class="kc-card-header-bar">
+              <span class="kc-mini-caption">Dominant Pop-Shadow</span>
+              <div class="kc-anchor-btns">
+                <button type="button" id="kc-shadow-auto-btn" class="kc-mini-pill active" title="Auto extract dominant color from character PNG">Auto ✓</button>
+                <label class="kc-color-pick" title="Custom shadow tint">
+                  <input type="color" id="kc-pref-shadow-color" value="#d0b487" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wallpaper Media -->
+          <div class="kc-glass-card kc-pref-card">
+            <div class="kc-card-label">Wallpaper Media</div>
+            <div class="kc-pref-file-row">
+              <span id="kc-bg-name" class="kc-pref-name">Anime_Sky.png</span>
+              <button type="button" id="kc-pick-bg" class="kc-mini-pill active">Change</button>
+              <button type="button" id="kc-clear-bg" class="kc-mini-pill">Clear</button>
+            </div>
+            <input type="file" id="kc-bg-input" accept="image/*,video/*" hidden />
+
+            <div class="kc-card-header-bar" style="margin-top:4px;">
+              <span class="kc-card-label">Sky Glass &amp; Accent Color</span>
+              <label class="kc-color-pick">
+                <input type="color" id="kc-pref-accent" value="#1d6ff2" />
+                <span id="kc-pref-accent-hex" class="kc-clear-badge">#1D6FF2</span>
+              </label>
+            </div>
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>BG Blur</span><span id="kc-pref-blur-val" class="mono">0px</span></div>
+              <input type="range" id="kc-pref-blur" min="0" max="20" step="1" value="0" />
+            </div>
+            <div class="kc-slider-block">
+              <div class="kc-slider-top"><span>Card Glass Blur</span><span id="kc-pref-cblur-val" class="mono">6px</span></div>
+              <input type="range" id="kc-pref-cblur" min="0" max="20" step="1" value="6" />
+            </div>
+          </div>
+
+          <!-- Playhead & Snapping -->
+          <div class="kc-glass-card kc-pref-card">
+            <div class="kc-card-label">Playhead &amp; Snapping</div>
+            <label class="kc-pref-toggle-row">
+              <span>Live AE Playhead Sync</span>
+              <input type="checkbox" id="kc-pref-sync" checked />
+            </label>
+            <label class="kc-pref-toggle-row">
+              <span>Shift Snap Grid</span>
+              <input type="checkbox" id="kc-pref-snap" checked />
+            </label>
+          </div>
+        </div>
+
+        <div class="kc-settings-footer">
+          <button type="button" id="kc-settings-reset" class="kc-pill-action">Reset Defaults</button>
+          <button type="button" id="kc-settings-save" class="kc-pill-action primary flex-1">✓ Save &amp; Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="text/javascript" src="js/panel.js" charset="utf-8"></script>
+    <script type="text/javascript" src="js/kaycee_engines_ui.js" charset="utf-8"></script>
+  </body>
+</html>

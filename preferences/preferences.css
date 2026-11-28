@@ -1,0 +1,235 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: linear-gradient(155deg, #4b95f6 0%, #86bffc 52%, #dcecfc 100%) fixed !important;
+  background-image: url('../panel/assets/Anime_Sky.png') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  color: #ffffff !important;
+  font-family: 'Inter', 'Open Sans', sans-serif !important;
+  font-size: 11px;
+  font-weight: 500;
+  user-select: none;
+}
+
+h1 {
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px rgba(18, 32, 64, 0.35);
+  padding-bottom: 5px;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  margin: 10px 0;
+}
+
+span.link {
+  color: #ffffff !important;
+  text-decoration: underline;
+  display: block;
+  font-size: 10.5px;
+  margin: 2px 0;
+  text-shadow: 0 1px 3px rgba(18, 32, 64, 0.35);
+}
+
+span.link:hover {
+  cursor: pointer;
+}
+
+#preferences {
+  margin: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(30, 51, 96, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(18, 32, 64, 0.16);
+}
+
+.flexRow {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.button {
+  background-color: rgba(29, 50, 94, 0.33) !important;
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  border-radius: 999px !important;
+  color: #ffffff !important;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 18px;
+  min-width: 100px;
+  outline: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: rgba(29, 50, 94, 0.50) !important;
+}
+
+.button.active {
+  background-color: rgba(245, 250, 255, 0.96) !important;
+  border-color: #ffffff !important;
+  color: #1d6ff2 !important;
+  box-shadow: 0 3px 8px rgba(18, 32, 64, 0.16);
+}
+
+/* https://www.w3schools.com/howto/howto_js_rangeslider.asp */
+
+.slider {
+  background-color: var(--color-yellow);
+  height: 2px;
+  margin: 0;
+  outline: none;
+  width: 85%;
+  -webkit-appearance: none;
+}
+
+.slider::-webkit-slider-thumb {
+  background-color: var(--color-light-gray);
+  border-radius: 50%;
+  cursor: pointer;
+  height: 14px;
+  width: 14px;
+  -webkit-appearance: none;
+}
+
+.slider::-webkit-slider-thumb:hover {
+  background-color: var(--color-blue);
+}
+
+.sliderValue {
+  background-color: rgba(245, 250, 255, 0.96);
+  border: 0;
+  border-radius: 999px;
+  color: #1d6ff2;
+  font-weight: 700;
+  text-align: center;
+  margin-left: 5px;
+  position: relative;
+  top: 2px;
+  width: 34px;
+}
+
+/* https://codepen.io/spacemonkey/pen/vmZROv */
+
+.styled-checkbox,
+.styled-radio {
+  opacity: 0;
+  position: absolute;
+}
+
+.styled-checkbox+label,
+.styled-radio+label {
+  cursor: pointer;
+  display: block;
+  margin: 5px 0;
+  position: relative;
+}
+
+/* Box */
+.styled-checkbox+label:before,
+.styled-radio+label:before {
+  background-color: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  content: '';
+  display: inline-block;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: text-top;
+  width: 14px;
+}
+
+.styled-radio+label:before {
+  border-radius: 50%;
+}
+
+/* Box hover */
+.styled-checkbox:hover+label:before,
+.styled-radio:hover+label:before {
+  background-color: #60a5fa;
+}
+
+/* Box checked */
+.styled-checkbox:checked+label:before,
+.styled-radio:checked+label:before {
+  background-color: #1d6ff2;
+  border-color: #ffffff;
+}
+
+/* Disabled state label. */
+.styled-checkbox:disabled+label,
+.styled-radio:disabled+label {
+  color: rgba(255, 255, 255, 0.6);
+  cursor: auto;
+}
+
+/* Disabled box. */
+.styled-checkbox:disabled+label:before,
+.styled-radio:disabled+label:before {
+  background-color: rgba(29, 50, 94, 0.45);
+  box-shadow: none;
+}
+
+/* Checkmark. Could be replaced with an image */
+.styled-checkbox:checked+label:after {
+  background-color: white;
+  box-shadow: 2px 0 0 white, 4px 0 0 white, 4px -2px 0 white, 4px -4px 0 white, 4px -6px 0 white, 4px -8px 0 white;
+  content: '';
+  height: 2px;
+  left: 3px;
+  position: absolute;
+  top: 7px;
+  width: 2px;
+  transform: rotate(45deg) scale(0.75);
+}
+
+.styled-radio:checked+label:after {
+  background-color: white;
+  border-radius: 50%;
+  content: '';
+  height: 4px;
+  left: 5px;
+  position: absolute;
+  top: 5px;
+  width: 4px;
+}
+
+.styled-select {
+  background-color: rgba(29, 50, 94, 0.33);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 999px;
+  color: #ffffff;
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  min-width: 200px;
+  outline: none;
+  padding: 5px 10px;
+}
+
+.styled-select option {
+  background-color: #233c72;
+  color: #ffffff;
+}
+
+.styled-select:focus {
+  outline: none;
+}

@@ -1,0 +1,24 @@
+#overlay {
+	align-items: center;
+	background-color: var(--color-panel-gray);
+	color: var(--color-mid-gray);
+	display: flex;
+	flex-direction: column;
+	font-size: 10px;
+	justify-content: center;
+	min-height: 100%;
+	padding: 10px;
+	position: absolute;
+	text-align: center;
+	width: 100%;
+	z-index: 9999;
+}
+
+#overlay a {
+	color: var(--color-blue);
+	cursor: pointer;
+}
+
+#overlay span {
+	font-weight: bold;
+}

@@ -1,0 +1,26 @@
+body.swal2-height-auto {
+  height: 100% !important;
+}
+
+button.swal2-styled {
+  border-radius: 0px !important;
+  padding: 5px 20px;
+}
+
+button.swal2-cancel {
+  background-color: var(--color-panel-gray) !important;
+}
+
+button.swal2-confirm,
+button.swal2-deny {
+  background-color: var(--color-blue) !important;
+}
+
+.swal2-modal {
+  font-size: 12px;
+  max-width: 300px;
+}
+
+.swal2-title {
+  font-size: 15px;  
+}
