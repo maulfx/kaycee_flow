@@ -1115,6 +1115,91 @@
         root.style.setProperty('--kc-mascot-scale', '1');
       }
     }
+    updateSettingsTightWrap();
+  }
+
+  function getMascotDrawnBox() {
+    var stage = el('kc-mascot-stage');
+    var img = el('kc-mascot-img');
+    if (!stage) return null;
+    var sr = stage.getBoundingClientRect();
+    if (!sr || sr.width <= 0 || sr.height <= 0) return null;
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      var natAsp = img.naturalWidth / img.naturalHeight;
+      var stageAsp = sr.width / sr.height;
+      var drawnW = sr.width, drawnH = sr.height, drawnLeft = sr.left, drawnTop = sr.top;
+      if (stageAsp > natAsp) {
+        drawnH = sr.height;
+        drawnW = drawnH * natAsp;
+        drawnLeft = sr.right - drawnW;
+      } else {
+        drawnW = sr.width;
+        drawnH = drawnW / natAsp;
+        drawnTop = sr.bottom - drawnH;
+      }
+      return { left: drawnLeft, top: drawnTop, width: drawnW, height: drawnH, right: drawnLeft + drawnW, bottom: drawnTop + drawnH };
+    }
+    return { left: sr.left, top: sr.top, width: sr.width, height: sr.height, right: sr.right, bottom: sr.bottom };
+  }
+
+  function updateSettingsTightWrap() {
+    var panel = el('kc-settings-panel');
+    if (!panel) return;
+    var cards = panel.querySelectorAll('.kc-pref-card');
+    var footer = panel.querySelector('.kc-settings-footer');
+    var targets = [];
+    cards.forEach(function (c) { targets.push(c); });
+    if (footer) targets.push(footer);
+
+    // Clear previous per-card constraints before re-measuring
+    targets.forEach(function (t) {
+      t.style.width = '';
+      t.style.maxWidth = '';
+    });
+
+    if (!document.body.classList.contains('kc-settings-open') || !kcTheme.mascotEnabled || kcTheme.mascotMode === 'behind') {
+      return;
+    }
+
+    var box = getMascotDrawnBox();
+    var shell = panel.querySelector('.kc-settings-shell');
+    if (!box || !shell) return;
+    var shellRect = shell.getBoundingClientRect();
+    if (!shellRect || shellRect.width <= 0) return;
+
+    targets.forEach(function (t) {
+      var r = t.getBoundingClientRect();
+      if (!r || r.height <= 0) return;
+      // Check vertical overlap with the drawn mascot
+      if (r.bottom <= box.top + 4 || r.top >= box.bottom - 4) return;
+
+      var minSilLeft = box.left;
+      if (cachedMascotContour && cachedMascotContour.leftFrac && cachedMascotContour.leftFrac.length > 0) {
+        var bands = cachedMascotContour.leftFrac.length;
+        var found = false;
+        var bandMin = box.right;
+        for (var i = 0; i < bands; i++) {
+          var bTop = box.top + (i * box.height) / bands;
+          var bBot = box.top + ((i + 1) * box.height) / bands;
+          if (bBot >= r.top - 4 && bTop <= r.bottom + 4 && cachedMascotContour.leftFrac[i] < 1) {
+            var lx = box.left + cachedMascotContour.leftFrac[i] * box.width;
+            if (!found || lx < bandMin) {
+              bandMin = lx;
+              found = true;
+            }
+          }
+        }
+        if (found) minSilLeft = bandMin;
+      }
+
+      // Leave 8px clear gap left of the character + pop-shadow
+      var clearRight = minSilLeft - 8;
+      if (clearRight < r.right - 2 && clearRight - r.left >= 125) {
+        var availW = Math.floor(clearRight - r.left);
+        t.style.width = availW + 'px';
+        t.style.maxWidth = availW + 'px';
+      }
+    });
   }
 
   function syncShelfPlacement() {
@@ -1274,9 +1359,10 @@
     renderSavedModelChips();
   }
 
+  var cachedMascotContour = null;
+
   function extractMascotDominantColor(imgEl) {
     if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
-    if (kcTheme.shadowAuto === false) return;
     try {
       var sampleW = Math.min(160, imgEl.naturalWidth);
       var sampleH = Math.max(20, Math.round(sampleW * (imgEl.naturalHeight / imgEl.naturalWidth)));
@@ -1286,6 +1372,31 @@
       var ctx = cv.getContext('2d');
       ctx.drawImage(imgEl, 0, 0, sampleW, sampleH);
       var data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+
+      // Build 16-band silhouette left contour for settings tight-wrap
+      var bands = 16;
+      var leftFrac = [];
+      for (var bIdx = 0; bIdx < bands; bIdx++) {
+        var y0 = Math.floor((bIdx * sampleH) / bands);
+        var y1 = Math.floor(((bIdx + 1) * sampleH) / bands);
+        var minX = sampleW;
+        for (var sy = y0; sy < y1; sy++) {
+          var rowOff = sy * sampleW * 4;
+          for (var sx = 0; sx < sampleW; sx++) {
+            if (data[rowOff + sx * 4 + 3] >= 30) {
+              if (sx < minX) minX = sx;
+              break;
+            }
+          }
+        }
+        leftFrac.push(minX < sampleW ? (minX / sampleW) : 1);
+      }
+      cachedMascotContour = { leftFrac: leftFrac };
+      if (document.body.classList.contains('kc-settings-open')) {
+        requestAnimationFrame(updateSettingsTightWrap);
+      }
+
+      if (kcTheme.shadowAuto === false) return;
 
       var bins = [];
       var weights = [];
@@ -1879,7 +1990,7 @@
     var srcMascot = (kcTheme.hasCustomMascot && cachedMascotDataURL) ? cachedMascotDataURL : 'assets/Summer_Mascot.png';
     if (mImg && mImg.getAttribute('src') !== srcMascot) mImg.src = srcMascot;
     if (thumb && thumb.getAttribute('src') !== srcMascot) thumb.src = srcMascot;
-    if (mImg && mImg.complete && mImg.naturalWidth > 0 && kcTheme.shadowAuto !== false) {
+    if (mImg && mImg.complete && mImg.naturalWidth > 0) {
       extractMascotDominantColor(mImg);
     }
 
@@ -2052,10 +2163,13 @@
     if (autoToggle && nativeApply) {
       var syncAutoUI = function () {
         autoToggle.checked = nativeApply.classList.contains('auto-apply');
+        if ((nativeApply.textContent || '').trim() !== 'APPLY') {
+          nativeApply.textContent = 'APPLY';
+        }
       };
       setTimeout(syncAutoUI, 150);
       if (typeof MutationObserver === 'function') {
-        new MutationObserver(syncAutoUI).observe(nativeApply, { attributes: true, attributeFilter: ['class'], childList: true });
+        new MutationObserver(syncAutoUI).observe(nativeApply, { attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true });
       }
       autoToggle.addEventListener('change', function () {
         var on = !!this.checked;
@@ -2142,6 +2256,7 @@
       el('kc-settings-panel').classList.add('open');
       document.body.classList.add('kc-settings-open');
       updateMascotGeometry();
+      requestAnimationFrame(updateSettingsTightWrap);
     }
     function closeSettings() {
       el('kc-settings-panel').classList.remove('open');

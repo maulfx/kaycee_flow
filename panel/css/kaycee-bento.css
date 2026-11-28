@@ -1472,7 +1472,13 @@ input[type='range']::-webkit-slider-thumb {
 }
 
 .kc-apply-cta:hover { background: #ffffff !important; transform: translateY(-0.5px); }
-#btn_applyValues.auto-apply { background: rgba(255, 255, 255, 0.85) !important; font-style: italic; }
+#btn_applyValues.auto-apply {
+  background: var(--kc-pill-white) !important;
+  font-size: 9px !important;
+  font-style: normal !important;
+  font-weight: 800 !important;
+  border-bottom: none !important;
+}
 
 body.kc-mode-bezier #kc-btn-apply-model { display: none !important; }
 body.kc-mode-bezier #btn_applyValues { display: inline-flex !important; }
@@ -1799,17 +1805,26 @@ body:not(.kc-mode-bezier) #kc-btn-apply-model { display: inline-flex !important;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
   gap: 7px;
   align-content: start;
+  justify-items: start;
 }
 
 .kc-pref-card {
+  width: 100%;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  box-sizing: border-box;
+  transition: width 0.14s ease, max-width 0.14s ease;
+}
+
+.kc-pref-card .kc-card-header-bar {
+  flex-wrap: wrap;
 }
 
 .kc-pref-file-row { display: flex; align-items: center; gap: 4px; }
@@ -1855,7 +1870,14 @@ body:not(.kc-mode-bezier) #kc-btn-apply-model { display: inline-flex !important;
   cursor: pointer;
 }
 
-.kc-settings-footer { display: flex; gap: 8px; flex-shrink: 0; }
+.kc-settings-footer {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  width: 100%;
+  align-self: flex-start;
+  transition: width 0.14s ease, max-width 0.14s ease;
+}
 .flex-1 { flex: 1; }
 
 /* ── Settings Open: Mascot tetap terlihat di atas overlay ───────────── */
