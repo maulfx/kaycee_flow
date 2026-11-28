@@ -984,6 +984,7 @@
     }
 
     syncGraphSquareSize();
+    updateMascotGeometry();
     if (modelName === 'bezier' && typeof GraphPanel !== 'undefined' && GraphPanel.resizeCanvas) {
       setTimeout(function () {
         updateMascotGeometry();
@@ -1050,24 +1051,22 @@
   function updateMascotGeometry() {
     syncGraphSquareSize();
     var root = document.documentElement;
-    var graphCard = el('kc-graph-card');
-    var libTopCard = el('kc-lib-top-card');
-    var libPanel = el('libraryPanel');
+    var containerEl = el('container');
     var syncCard = el('kc-sync-card');
     var vw = window.innerWidth || 360;
     var vh = window.innerHeight || 640;
 
     if (kcTheme.mascotMode === 'side' && vw >= 310) {
-      var graphRect = graphCard ? graphCard.getBoundingClientRect() : null;
-      var libTopRect = libTopCard ? libTopCard.getBoundingClientRect() : null;
-      var libRect = libPanel ? libPanel.getBoundingClientRect() : null;
+      var containerRect = containerEl ? containerEl.getBoundingClientRect() : null;
       var syncRect = syncCard ? syncCard.getBoundingClientRect() : null;
-
       var userScale = (kcTheme.mascotScale || 100) / 100;
+
       if (vw >= 560) {
-        // Landscape: Character stands in lower-right Open Sky below Presets & beside Sync, leaving wide Graph on top-left
-        var topY = libRect ? Math.max(150, Math.round(libRect.bottom - 8)) : Math.round(vh * 0.42);
-        var leftEdge = syncRect ? Math.round(syncRect.right - 2) : Math.round(vw * 0.68);
+        // Landscape: fixed proportion independent of active model so mascot never resizes across tabs
+        var topY = Math.max(150, Math.round(vh * 0.34));
+        var leftEdge = syncRect && syncRect.width > 0
+          ? Math.round(syncRect.right - 2)
+          : (containerRect ? Math.round(containerRect.left + containerRect.width * 0.70 - 2) : Math.round(vw * 0.68));
         var availW = Math.max(145, Math.round(vw - leftEdge + 8));
         var availH = Math.max(190, Math.round(vh - topY + 6));
         root.style.setProperty('--kc-mascot-top', topY + 'px');
@@ -1076,23 +1075,16 @@
         root.style.setProperty('--kc-mascot-h', Math.round(Math.min(Math.round(vh * 0.65), availH) * userScale) + 'px');
         root.style.setProperty('--kc-mascot-scale', '1');
       } else {
-        // Portrait: Graph on top-left (1/13), Apply+Sync top-right (13/21), LibTop+Presets 3-col (1/11),
-        // Large Open-Sky Mascot sits strictly to the right of Presets so 0 tiles or buttons get covered!
+        // Portrait: use steady #kc-right-top-stack & container column-11 (50%) anchor identical in ALL 5 modes
         var rightStack = el('kc-right-top-stack');
         var rightRect = rightStack ? rightStack.getBoundingClientRect() : null;
         var anchorBottom = Math.max(
           syncRect ? syncRect.bottom : 0,
           rightRect ? rightRect.bottom : 0
         ) || 200;
-        // Gunakan kc-lib-top-row sebagai anchor kiri yang stabil lintas semua mode engine
-        var libTopRow = el('kc-lib-top-row');
-        var libTopRowRect = libTopRow ? libTopRow.getBoundingClientRect() : null;
-        var stableLeftEdge = libTopRowRect && libTopRowRect.width > 0
-          ? libTopRowRect.right
-          : (Math.max(
-              libTopRect && libTopRect.width > 0 ? libTopRect.right : 0,
-              libRect && libRect.width > 0 ? libRect.right : 0
-            ) || Math.round(vw * 0.56));
+        var stableLeftEdge = containerRect && containerRect.width > 0
+          ? Math.round(containerRect.left + containerRect.width * 0.50 - 3)
+          : Math.round(vw * 0.56);
 
         var clearRightW = Math.max(130, Math.round(vw - stableLeftEdge));
         var pRight = -Math.min(34, Math.round(clearRightW * 0.16));
@@ -1104,7 +1096,6 @@
           pW = Math.round(pH * 0.7036);
           pRight = Math.min(0, -Math.max(0, Math.round((pW - clearRightW) * 0.6)));
         }
-        // Terapkan user scale ke ukuran yang sudah dikalkulasi dari layout
         pW = Math.round(pW * userScale);
         pH = Math.round(pH * userScale);
         var pTop = Math.max(Math.round(anchorBottom + 8), Math.round(vh - pH));
@@ -1115,6 +1106,7 @@
         root.style.setProperty('--kc-mascot-scale', '1');
       }
     }
+    updateMainPanelsTightWrap();
     updateSettingsTightWrap();
   }
 
@@ -1142,6 +1134,73 @@
     return { left: sr.left, top: sr.top, width: sr.width, height: sr.height, right: sr.right, bottom: sr.bottom };
   }
 
+  function getMascotMinLeftInRange(box, yTop, yBot) {
+    var minSilLeft = box.left;
+    if (cachedMascotContour && cachedMascotContour.leftFrac && cachedMascotContour.leftFrac.length > 0) {
+      var bands = cachedMascotContour.leftFrac.length;
+      var found = false;
+      var bandMin = box.right;
+      for (var i = 0; i < bands; i++) {
+        var bTop = box.top + (i * box.height) / bands;
+        var bBot = box.top + ((i + 1) * box.height) / bands;
+        if (bBot >= yTop && bTop <= yBot && cachedMascotContour.leftFrac[i] < 1) {
+          var lx = box.left + cachedMascotContour.leftFrac[i] * box.width;
+          if (!found || lx < bandMin) {
+            bandMin = lx;
+            found = true;
+          }
+        }
+      }
+      if (found) minSilLeft = bandMin;
+    }
+    return minSilLeft;
+  }
+
+  function updateMainPanelsTightWrap() {
+    var libPanel = el('libraryPanel');
+    var rightStack = el('kc-right-top-stack');
+    if (libPanel) {
+      libPanel.style.width = '';
+      libPanel.style.maxWidth = '';
+      libPanel.style.maxHeight = '';
+    }
+    if (rightStack) {
+      rightStack.style.width = '';
+      rightStack.style.maxWidth = '';
+    }
+
+    var vw = window.innerWidth || 360;
+    if (!kcTheme.mascotEnabled || kcTheme.mascotMode === 'behind' || vw < 310) return;
+
+    var box = getMascotDrawnBox();
+    if (!box) return;
+
+    if (vw >= 560) {
+      if (libPanel) {
+        var lRect = libPanel.getBoundingClientRect();
+        if (lRect && lRect.height > 0 && lRect.right > box.left - 6 && lRect.bottom > box.top - 6) {
+          var maxH = Math.max(110, Math.floor(box.top - lRect.top - 6));
+          libPanel.style.maxHeight = maxH + 'px';
+        }
+      }
+      if (rightStack) {
+        var sRect = rightStack.getBoundingClientRect();
+        if (sRect && sRect.height > 0) {
+          var sTop = Math.max(sRect.top, box.top);
+          var sBot = Math.min(sRect.bottom, box.bottom);
+          if (sBot - sTop >= 8) {
+            var sClear = getMascotMinLeftInRange(box, sTop, sBot) - 8;
+            if (sClear < sRect.right - 1 && sClear - sRect.left >= 180) {
+              var availSW = Math.floor(sClear - sRect.left);
+              rightStack.style.width = availSW + 'px';
+              rightStack.style.maxWidth = availSW + 'px';
+            }
+          }
+        }
+      }
+    }
+  }
+
   function updateSettingsTightWrap() {
     var panel = el('kc-settings-panel');
     if (!panel) return;
@@ -1151,7 +1210,6 @@
     cards.forEach(function (c) { targets.push(c); });
     if (footer) targets.push(footer);
 
-    // Clear previous per-card constraints before re-measuring
     targets.forEach(function (t) {
       t.style.width = '';
       t.style.maxWidth = '';
@@ -1167,34 +1225,18 @@
     var shellRect = shell.getBoundingClientRect();
     if (!shellRect || shellRect.width <= 0) return;
 
-    targets.forEach(function (t) {
+    targets.forEach(function (t, idx) {
       var r = t.getBoundingClientRect();
       if (!r || r.height <= 0) return;
-      // Check vertical overlap with the drawn mascot
-      if (r.bottom <= box.top + 4 || r.top >= box.bottom - 4) return;
+      var overlapTop = Math.max(r.top, box.top);
+      var overlapBot = Math.min(r.bottom, box.bottom);
+      // Keep topmost character card full-width if only grazed slightly at its bottom edge
+      var minOverlapPx = idx === 0 ? 24 : 10;
+      if (overlapBot - overlapTop < minOverlapPx) return;
 
-      var minSilLeft = box.left;
-      if (cachedMascotContour && cachedMascotContour.leftFrac && cachedMascotContour.leftFrac.length > 0) {
-        var bands = cachedMascotContour.leftFrac.length;
-        var found = false;
-        var bandMin = box.right;
-        for (var i = 0; i < bands; i++) {
-          var bTop = box.top + (i * box.height) / bands;
-          var bBot = box.top + ((i + 1) * box.height) / bands;
-          if (bBot >= r.top - 4 && bTop <= r.bottom + 4 && cachedMascotContour.leftFrac[i] < 1) {
-            var lx = box.left + cachedMascotContour.leftFrac[i] * box.width;
-            if (!found || lx < bandMin) {
-              bandMin = lx;
-              found = true;
-            }
-          }
-        }
-        if (found) minSilLeft = bandMin;
-      }
-
-      // Leave 8px clear gap left of the character + pop-shadow
+      var minSilLeft = getMascotMinLeftInRange(box, overlapTop, overlapBot);
       var clearRight = minSilLeft - 8;
-      if (clearRight < r.right - 2 && clearRight - r.left >= 125) {
+      if (clearRight < r.right - 2 && clearRight - r.left >= 135) {
         var availW = Math.floor(clearRight - r.left);
         t.style.width = availW + 'px';
         t.style.maxWidth = availW + 'px';
@@ -1373,8 +1415,8 @@
       ctx.drawImage(imgEl, 0, 0, sampleW, sampleH);
       var data = ctx.getImageData(0, 0, sampleW, sampleH).data;
 
-      // Build 16-band silhouette left contour for settings tight-wrap
-      var bands = 16;
+      // Build 32-band silhouette left contour for accurate settings tight-wrap
+      var bands = 32;
       var leftFrac = [];
       for (var bIdx = 0; bIdx < bands; bIdx++) {
         var y0 = Math.floor((bIdx * sampleH) / bands);
@@ -1392,9 +1434,10 @@
         leftFrac.push(minX < sampleW ? (minX / sampleW) : 1);
       }
       cachedMascotContour = { leftFrac: leftFrac };
-      if (document.body.classList.contains('kc-settings-open')) {
-        requestAnimationFrame(updateSettingsTightWrap);
-      }
+      requestAnimationFrame(function () {
+        updateMainPanelsTightWrap();
+        if (document.body.classList.contains('kc-settings-open')) updateSettingsTightWrap();
+      });
 
       if (kcTheme.shadowAuto === false) return;
 

@@ -445,11 +445,25 @@ body:not(.kc-mode-bezier) #libraryPanel {
 
 @media (max-width: 559px) {
   body:not(.kc-mode-bezier):not(.kc-mascot-off):not(.kc-mascot-behind):not(.kc-mascot-front) #libraryPanel {
-    grid-column: 1 / 12;
+    grid-column: 1 / 11;
+    min-width: 0;
+    overflow-x: hidden;
   }
   body.kc-mode-bezier:not(.kc-mascot-off):not(.kc-mascot-behind):not(.kc-mascot-front) #library {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .kc-model-panel .kc-panel-head { flex-wrap: nowrap; gap: 3px; }
+  .kc-model-panel .kc-pill-tag {
+    font-size: 6.2px;
+    padding: 0 5px;
+    height: 15px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kc-model-panel .kc-clear-badge { font-size: 6.4px; padding: 0 5px; height: 15px; flex-shrink: 0; }
   .kc-lib-top-card { padding: 4px 5px; }
   .kc-lib-top-card #ddLibraries { min-width: 44px; height: 18px; padding: 0 5px !important; font-size: 7.2px !important; }
   .kc-lib-top-card #libraryIOButtons { gap: 2px; }
@@ -1102,8 +1116,12 @@ body:not(.kc-mode-bezier) #kc-bezier-lib-view {
 /* ── Model Parameter Cards (Elastic / Bounce / Steps / Custom) ─ */
 .kc-model-panel {
   flex: 0 1 auto;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
+  max-height: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1114,7 +1132,9 @@ body:not(.kc-mode-bezier) #kc-bezier-lib-view {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px;
 }
 
 .kc-pill-tag {
@@ -1178,11 +1198,22 @@ input[type='range']::-webkit-slider-thumb {
   box-shadow: 0 1px 4px rgba(18, 32, 64, 0.25);
 }
 
-.kc-chip-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
-.kc-chip-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-.kc-chip-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.kc-chip-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.kc-chip-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.kc-chip-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .kc-preset-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .kc-preset-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+
+.kc-model-panel .kc-chip:not(.kc-preset-chip) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kc-inline-group {
+  flex-wrap: wrap;
+  gap: 4px;
+}
 
 .kc-chip {
   height: 20px;
@@ -1705,6 +1736,11 @@ body:not(.kc-mode-bezier) #kc-btn-apply-model { display: inline-flex !important;
 .kc-modal-overlay.open,
 .kc-settings-overlay.open { display: flex; }
 
+.kc-settings-overlay {
+  align-items: flex-start;
+  padding: 10px;
+}
+
 .kc-modal-card {
   width: 100%;
   max-width: 280px;
@@ -1783,15 +1819,15 @@ body:not(.kc-mode-bezier) #kc-btn-apply-model { display: inline-flex !important;
 .kc-settings-shell {
   width: 100%;
   height: 100%;
-  max-width: 620px;
-  max-height: 560px;
+  max-width: 100%;
+  max-height: 100%;
   background: transparent;
   border: none;
   border-radius: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   box-shadow: none;
 }
 
@@ -1815,16 +1851,64 @@ body:not(.kc-mode-bezier) #kc-btn-apply-model { display: inline-flex !important;
 
 .kc-pref-card {
   width: 100%;
-  padding: 8px 10px;
+  padding: 7px 9px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   box-sizing: border-box;
+  overflow: hidden;
   transition: width 0.14s ease, max-width 0.14s ease;
 }
 
 .kc-pref-card .kc-card-header-bar {
   flex-wrap: wrap;
+  min-width: 0;
+}
+
+.kc-pref-card .kc-chip-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kc-pref-card .kc-chip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4px;
+  font-size: 7px;
+}
+
+#kc-settings-panel .kc-modal-close {
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--kc-text-dark);
+}
+
+#kc-settings-panel .kc-pill-action:not(.primary) {
+  background: var(--kc-pill-bg);
+  border: 1px solid var(--kc-pill-border);
+  color: #ffffff;
+  text-shadow: var(--kc-text-shadow);
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+#kc-settings-panel .kc-pill-action:not(.primary):hover {
+  background: var(--kc-pill-hover);
+  border-color: rgba(255, 255, 255, 0.82);
+}
+
+#kc-settings-panel .kc-pill-action.primary {
+  background: var(--kc-pill-white);
+  border: 1px solid #ffffff;
+  color: var(--kc-accent);
+  font-weight: 800;
+  box-shadow: var(--kc-pill-white-sh);
+  text-shadow: 0 0 calc(8px * var(--kc-glow-opacity)) rgba(var(--kc-accent-rgb), var(--kc-glow-opacity));
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+#kc-settings-panel .kc-pill-action.primary:hover {
+  background: #ffffff;
 }
 
 .kc-pref-file-row { display: flex; align-items: center; gap: 4px; }
